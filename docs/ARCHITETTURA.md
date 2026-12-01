@@ -164,6 +164,7 @@ flowchart TD
 
 ## Ciclo di vita del processo
 
+- **Avvio automatico** (`Autostart` in `Settings.cs`): valore `ClaudeTaskbar` nella chiave `Run` di HKCU **più** il valore binario `02 00 …` in `Explorer\StartupApproved\Run`. Windows 11 avvia all'accesso solo le voci approvate in quell'elenco (lo stesso di Impostazioni → App → Avvio): primo byte pari significa abilitata, `03` significa disattivata dall'utente. Senza approvazione la voce viene ignorata, come si vede nel registro `Microsoft-Windows-Shell-Core/Operational`, eventi 9705–9708.
 - **Istanza unica**: mutex `Local\ClaudeTaskbarStrip`.
 - **`--exit`**: segnala l'evento `Local\ClaudeTaskbarStrip.Exit`. L'istanza in esecuzione rimostra Claude, rimette il suo pulsante e si chiude. `install.ps1` lo usa prima di sovrascrivere il programma. Terminare il processo con la forza (`Stop-Process`) salta questo passaggio.
 - **Riavvio di Explorer**: `WidgetContext.Guard()` controlla ogni 2 secondi che la striscia esista e sia agganciata all'attuale `Shell_TrayWnd`; altrimenti la ricrea.

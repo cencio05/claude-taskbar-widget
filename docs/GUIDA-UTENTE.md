@@ -133,7 +133,9 @@ Dopo un errore vero (per esempio senza connessione) il widget riprova raddoppian
 
 ### 3. Avvio con Windows
 
-Attivo di default. Si disattiva dal menu con **«Avvia con Windows»**, che usa la chiave di registro `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+Attivo di default. Si attiva o disattiva dal menu con **«Avvia con Windows»**, oppure da **Impostazioni → App → Avvio**, dove il widget compare come «ClaudeTaskbar».
+
+Dietro le quinte servono due voci di registro: il comando in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` e l'approvazione nell'elenco delle app di avvio, `…\Explorer\StartupApproved\Run`. Su Windows 11 una voce senza approvazione **non viene avviata**. `install.ps1` e la voce del menu scrivono entrambe.
 
 ### 4. Ordine dei pulsanti
 
@@ -224,6 +226,7 @@ Risultato:
 ```powershell
 & "$env:LOCALAPPDATA\Programs\ClaudeTaskbar\ClaudeTaskbar.exe" --exit
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name ClaudeTaskbar -ErrorAction SilentlyContinue
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name ClaudeTaskbar -ErrorAction SilentlyContinue
 Remove-Item "$env:LOCALAPPDATA\Programs\ClaudeTaskbar", "$env:LOCALAPPDATA\ClaudeTaskbar" -Recurse -Force
 ```
 

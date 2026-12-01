@@ -84,24 +84,42 @@ internal static class Log
     }
 }
 
+/// <summary>
+/// Start with Windows. A value in the Run key is not enough: Windows 11 launches it only if the
+/// "Startup apps" list (StartupApproved\Run) marks it as enabled, i.e. a binary value whose first
+/// byte is even (02 = enabled; 03 = disabled by the user in Settings / Task Manager).
+/// </summary>
 internal static class Autostart
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     const string ValueName = "ClaudeTaskbar";
+    static readonly byte[] Enabled = { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
     public static bool IsEnabled
     {
         get
         {
-            using var k = Registry.CurrentUser.OpenSubKey(RunKey);
-            return k?.GetValue(ValueName) is string;
+            using var run = Registry.CurrentUser.OpenSubKey(RunKey);
+            if (run?.GetValue(ValueName) is not string) return false;
+            using var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey);
+            return approved?.GetValue(ValueName) is byte[] b && b.Length > 0 && (b[0] & 1) == 0;
         }
     }
 
     public static void Set(bool enabled)
     {
-        using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) k.SetValue(ValueName, $"\"{Environment.ProcessPath}\"");
-        else k.DeleteValue(ValueName, false);
+        using var run = Registry.CurrentUser.CreateSubKey(RunKey);
+        using var approved = Registry.CurrentUser.CreateSubKey(ApprovedKey);
+        if (enabled)
+        {
+            run.SetValue(ValueName, $"\"{Environment.ProcessPath}\"");
+            approved.SetValue(ValueName, Enabled, RegistryValueKind.Binary);
+        }
+        else
+        {
+            run.DeleteValue(ValueName, false);
+            approved.DeleteValue(ValueName, false);
+        }
     }
 }

@@ -8,7 +8,7 @@ Istruzioni operative per un **agente AI** (Claude Code, Codex, Copilot, …) che
 2. **Chiudi il widget solo con `--exit`**, mai con `Stop-Process`, salvo emergenze. `--exit` rimette il pulsante di Claude sulla barra e rimostra la finestra di Claude se era nascosta.
 3. **Non modificare `settings.json`** (`%LOCALAPPDATA%\ClaudeTaskbar\`): è lo stato interno. Le personalizzazioni vanno in `config.jsonc`.
 4. **Chiedi prima di attivare l'opzione «Claude accanto al widget».** Ha compromessi sui desktop virtuali (vedi [guida utente](GUIDA-UTENTE.md#1-claude-al-centro-o-accanto-al-widget)). Di default resta spenta.
-5. **Avvisa l'utente** che `install.ps1` aggiunge l'avvio automatico (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, valore `ClaudeTaskbar`).
+5. **Avvisa l'utente** che `install.ps1` aggiunge l'avvio automatico: valore `ClaudeTaskbar` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, più l'approvazione in `…\Explorer\StartupApproved\Run`, senza la quale Windows 11 non lo avvia.
 6. **Se l'utente deve installare qualcosa** (per esempio .NET 10 SDK), chiedi il permesso prima di scaricarlo.
 
 ## 1. Verifica i prerequisiti
@@ -72,6 +72,13 @@ $h = [W.U]::FindWindow([NullString]::Value, 'Claude Taskbar'); "trovata: $($h -n
 ```
 Atteso: `trovata: True  visibile: True`.
 
+Per verificare l'avvio automatico:
+```powershell
+(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').ClaudeTaskbar
+((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run').ClaudeTaskbar | ForEach-Object { '{0:X2}' -f $_ }) -join ' '
+```
+Atteso: il percorso tra virgolette di `ClaudeTaskbar.exe`, poi `02 00 00 00 …`. Se il primo byte è dispari (`03`) l'utente ha disattivato l'avvio in Impostazioni → App → Avvio: non riattivarlo senza chiedere. La prova definitiva è disconnettersi e riaccedere: dopo il login il log deve contenere una nuova riga `started`, e nel registro eventi `Microsoft-Windows-Shell-Core/Operational` deve comparire l'evento 9707 con `ClaudeTaskbar.exe`.
+
 > Se fai screenshot dello schermo e risultano **neri**, probabilmente lo schermo è bloccato: verifica con `Get-Process LogonUI` (se esiste, lo schermo è bloccato). Mentre è aperta un'app a schermo intero il widget è nascosto di proposito.
 
 ## 5. Accesso per leggere i limiti (lo fa l'utente)
@@ -110,6 +117,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```powershell
 & "$env:LOCALAPPDATA\Programs\ClaudeTaskbar\ClaudeTaskbar.exe" --exit
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name ClaudeTaskbar -ErrorAction SilentlyContinue
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name ClaudeTaskbar -ErrorAction SilentlyContinue
 Remove-Item "$env:LOCALAPPDATA\Programs\ClaudeTaskbar", "$env:LOCALAPPDATA\ClaudeTaskbar" -Recurse -Force
 ```
 Chiedi conferma prima dell'ultimo comando: cancella anche l'accesso del widget (`auth\`).
@@ -121,6 +129,7 @@ Chiedi conferma prima dell'ultimo comando: cancella anche l'accesso del widget (
 | `install.ps1` non parte ("esecuzione di script disabilitata") | Criteri di esecuzione di PowerShell | Usa `-ExecutionPolicy Bypass` come nei comandi sopra. |
 | `dotnet` non trovato, o errore `NETSDK1045` | Manca il .NET 10 SDK o è vecchio | Chiedi all'utente di installarlo (passo 1). |
 | Il widget non si vede | Schermo bloccato, app a schermo intero o processo non avviato | Controlla `LogonUI`, `Get-Process ClaudeTaskbar` e il log. |
+| Non parte all'avvio di Windows | Manca l'approvazione in `StartupApproved\Run`, oppure è disattivato in Impostazioni → App → Avvio | Rieseguire `install.ps1` la riscrive; se l'utente l'ha disattivato (`03`), chiedi prima di riattivarlo. |
 | Le barre mostrano "–" | Accesso non fatto | Passo 5. |
 | Nel log `usage: HTTP 429` | Il server limita le letture ogni 60 s | Normale: il widget aspetta e riprova. Per evitarlo, `aggiornamentoSecondi: 120`. |
 | `usage refresh failed: accesso scaduto…` | Token revocato o scaduto | L'utente ripete l'accesso dal menu. |

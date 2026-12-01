@@ -18,6 +18,10 @@ Set-Content -Path (Join-Path $target 'config-path.txt') -Value $config -Encoding
 Copy-Item $config (Join-Path $target 'config.jsonc') -Force
 
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'ClaudeTaskbar' -Value "`"$exe`""
+# Windows 11 only launches Run entries that its "Startup apps" list marks as enabled (02 ...).
+$approved = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+if (-not (Test-Path $approved)) { New-Item $approved -Force | Out-Null }
+Set-ItemProperty $approved -Name 'ClaudeTaskbar' -Value ([byte[]](2,0,0,0,0,0,0,0,0,0,0,0)) -Type Binary
 
 # Start through Explorer so the widget gets a clean environment, like at logon.
 Start-Process explorer.exe -ArgumentList "`"$exe`""
