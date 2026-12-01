@@ -4,6 +4,9 @@
 >
 > Progetto **non ufficiale**, non affiliato ad Anthropic.
 
+> 💳 **Serve un abbonamento Claude a pagamento che includa Claude Code (Pro o superiore).**
+> Con il **piano gratuito le barre dei limiti non funzionano**: vedi [Piani Claude supportati](#piani-claude-supportati).
+
 Un piccolo widget per la barra delle applicazioni di **Windows 11** che mostra i limiti di utilizzo di Claude:
 - **s**: limite della sessione (5 ore);
 - **w**: limite settimanale.
@@ -11,6 +14,20 @@ Un piccolo widget per la barra delle applicazioni di **Windows 11** che mostra i
 ![Il widget sulla barra delle applicazioni](docs/img/barra-predefinita.png)
 
 ![Stati del widget](docs/img/anteprima-stati.png)
+
+## Piani Claude supportati
+
+Il widget legge i limiti con lo **stesso accesso di Claude Code**, quindi serve un piano che includa Claude Code. Il pulsante dell'app Claude sulla barra funziona invece con qualsiasi piano.
+
+| Piano | Barre dei limiti |
+|---|---|
+| **Gratuito** | ❌ **No.** Il piano gratuito non include Claude Code, quindi l'accesso per leggere i limiti non funziona. |
+| **Pro** | ✅ Sì (testato) |
+| **Max / Ultra** | ✅ Dovrebbe funzionare: stesso accesso e stessi dati (non testato) |
+| **Team / Enterprise** | ⚠️ Probabilmente sì, con un posto che include Claude Code (non testato). Se il piano non ha uno dei due limiti, quella barra mostra «–». |
+| **Solo chiave API** | ❌ No: il widget usa l'abbonamento, non le chiavi API |
+
+I limiti arrivano da un indirizzo non documentato di Anthropic (lo stesso usato da Claude Code): potrebbe cambiare in qualsiasi momento, anche per i piani che oggi funzionano.
 
 ## Cosa fa
 
@@ -21,7 +38,7 @@ Un piccolo widget per la barra delle applicazioni di **Windows 11** che mostra i
 
 ## Installazione
 
-Requisiti: Windows 11, [.NET 10 SDK](https://dotnet.microsoft.com/download), app desktop di Claude.
+Requisiti: Windows 11, [.NET 10 SDK](https://dotnet.microsoft.com/download), app desktop di Claude, **abbonamento Claude Pro o superiore** ([dettagli](#piani-claude-supportati)).
 
 ```powershell
 git clone https://github.com/cencio05/claude-taskbar-widget.git

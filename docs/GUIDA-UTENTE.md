@@ -3,6 +3,7 @@
 Questa guida spiega cosa fa il widget, le opzioni che puoi scegliere, i **compromessi** che ognuna comporta e come funziona il file di configurazione `config.jsonc`.
 
 - [Cosa vedi sulla barra](#cosa-vedi-sulla-barra)
+- [Piani Claude supportati](#piani-claude-supportati)
 - [Primo avvio: l'accesso per leggere i limiti](#primo-avvio-laccesso-per-leggere-i-limiti)
 - [Il menu (tasto destro)](#il-menu-tasto-destro)
 - [Opzioni e compromessi](#opzioni-e-compromessi)
@@ -42,6 +43,26 @@ Soglie e colori si cambiano nel [file di configurazione](#il-file-di-configurazi
 ![Suggerimento con i dettagli dei limiti](img/tooltip.png)
 
 **Un clic** sulle barre forza una lettura immediata dei limiti.
+
+---
+
+## Piani Claude supportati
+
+> 💳 **Le barre dei limiti richiedono un abbonamento Claude a pagamento che includa Claude Code (Pro o superiore).** Con il piano gratuito non funzionano.
+
+Il widget non legge i limiti dall'app desktop: usa lo **stesso accesso di Claude Code** (`claude auth login`) e lo stesso indirizzo che Claude Code usa per i propri limiti. Quindi funziona solo con un account per cui Claude Code è disponibile.
+
+| Piano | Barre dei limiti | Dettagli |
+|---|---|---|
+| **Gratuito** | ❌ No | Claude Code non è incluso nel piano gratuito: l'accesso dal menu non va a buon fine e le barre restano su «–». |
+| **Pro** | ✅ Sì | È il piano su cui il widget è stato provato. |
+| **Max / Ultra** | ✅ Dovrebbe | Stesso accesso e stessi dati (finestra di 5 ore e settimanale). Le percentuali sono relative ai limiti del tuo piano. Non provato. |
+| **Team / Enterprise** | ⚠️ Probabilmente | Claude Code è incluso nei posti Team ed Enterprise; sui vecchi piani Enterprise serve un posto che lo includa. All'accesso scegli il piano dell'organizzazione e autorizzalo. Se il piano non ha la finestra di 5 ore o quella settimanale, il server non manda quel dato e la barra mostra «–». Non provato. |
+| **Solo chiave API** | ❌ No | Il widget usa l'abbonamento, non le chiavi API; l'uso via API non ha questi limiti. |
+
+Il **pulsante dell'app Claude** (aprire, portare in primo piano, spostarlo accanto al widget) funziona con **qualsiasi** piano, anche gratuito: non usa l'accesso.
+
+Fonti: [Use Claude Code with your Pro or Max plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan.md), [Claude Code user FAQ](https://support.claude.com/en/articles/11845131-what-is-the-claude-code-user-faq).
 
 ---
 
@@ -241,6 +262,7 @@ Remove-Item "$env:LOCALAPPDATA\Programs\ClaudeTaskbar", "$env:LOCALAPPDATA\Claud
 ## Problemi noti
 
 - **Le barre mostrano "–"**: manca l'accesso (vedi [Primo avvio](#primo-avvio-laccesso-per-leggere-i-limiti)) oppure il server non risponde. Passa il mouse sopra le barre per leggere il motivo.
+- **Le barre restano su "–" anche dopo l'accesso**: il tuo piano non include Claude Code (per esempio il piano gratuito), oppure non ha quel limite. Vedi [Piani Claude supportati](#piani-claude-supportati).
 - **Barre sbiadite**: i dati sono vecchi perché le ultime letture non sono riuscite. Il motivo è nel suggerimento.
 - **Il widget copre parte delle icone centrali**: succede solo con moltissime app aperte. Windows non sa che il widget esiste e non gli lascia spazio.
 - **Solo Windows 11 e solo la barra dello schermo principale.**

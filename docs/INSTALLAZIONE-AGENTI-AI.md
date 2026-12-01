@@ -34,6 +34,17 @@ $cli | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 ```
 Atteso: un percorso a `claude.exe` (Claude Code CLI, standalone o incluso nell'app desktop). Serve per l'accesso che legge i limiti. Se è vuoto, chiedi all'utente di installare Claude Code.
 
+**Piano Claude (chiedilo all'utente, non si può verificare da qui):** le barre dei limiti richiedono un abbonamento che includa Claude Code.
+
+| Piano | Cosa fare |
+|---|---|
+| Pro | Procedi. È il piano su cui il widget è stato provato. |
+| Max / Ultra | Procedi: stessi dati, non ancora provato. |
+| Team / Enterprise | Procedi solo se il posto dell'utente include Claude Code. Avvisalo che non è stato provato e che una barra può mostrare «–» se il piano non ha quel limite. |
+| Gratuito, o solo chiave API | **Avvisa l'utente prima di installare:** le barre dei limiti non funzioneranno, funzionerà solo il pulsante dell'app Claude. Installa solo se lo vuole comunque. |
+
+Dettagli: [guida utente, Piani Claude supportati](GUIDA-UTENTE.md#piani-claude-supportati).
+
 ## 2. Scarica il codice
 
 ```powershell
@@ -135,6 +146,7 @@ Chiedi conferma prima dell'ultimo comando: cancella anche l'accesso del widget (
 | Il widget non si vede | Schermo bloccato, app a schermo intero o processo non avviato | Controlla `LogonUI`, `Get-Process ClaudeTaskbar` e il log. |
 | Non parte all'avvio di Windows | Attività `ClaudeTaskbar` mancante o disattivata (dal menu o dall'Utilità di pianificazione) | Controlla con `schtasks /query /tn ClaudeTaskbar`. Se manca, rieseguire `install.ps1` la ricrea; se l'utente l'ha disattivata, chiedi prima di riattivarla. Nel log cerca `autostart setup failed`. |
 | Le barre mostrano "–" | Accesso non fatto | Passo 5. |
+| "–" anche dopo l'accesso riuscito | Piano senza Claude Code (gratuito) o senza quel limite | Non si risolve lato widget: vedi la tabella dei piani al passo 1. |
 | Nel log `usage: HTTP 429` | Il server limita le letture ogni 60 s | Normale: il widget aspetta e riprova. Per evitarlo, `aggiornamentoSecondi: 120`. |
 | `usage refresh failed: accesso scaduto…` | Token revocato o scaduto | L'utente ripete l'accesso dal menu. |
 | Claude visibile su tutti i desktop virtuali | Opzione «Claude accanto al widget» attiva e widget chiuso in modo anomalo | Riavvia il widget, oppure chiudilo con `--exit`. |
