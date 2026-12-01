@@ -163,8 +163,10 @@ internal sealed class ClaudeApp
         {
             if (_taskbarList == null)
             {
-                _taskbarList = (ITaskbarList)new TaskbarListCoClass();
-                _taskbarList.HrInit();
+                // Kept only once initialised: at sign-in the taskbar may not exist yet and HrInit fails.
+                var list = (ITaskbarList)new TaskbarListCoClass();
+                list.HrInit();
+                _taskbarList = list;
             }
             return _taskbarList;
         }

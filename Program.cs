@@ -14,6 +14,13 @@ internal static class Program
             if (EventWaitHandle.TryOpenExisting(WidgetContext.ExitEventName, out var ev)) using (ev) ev.Set();
             return;
         }
+        if (args.Length >= 2 && args[0] == "--autostart")
+        {
+            // Used by install.ps1: --autostart on|off (exit code 1 on failure, details in widget.log).
+            try { Autostart.Set(args[1] != "off"); }
+            catch (Exception ex) { Log.Write("autostart setup failed: " + ex.Message); Environment.ExitCode = 1; }
+            return;
+        }
 
         using var mutex = new Mutex(true, @"Local\ClaudeTaskbarStrip", out bool first);
         if (!first) return;

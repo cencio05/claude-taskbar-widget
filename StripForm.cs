@@ -940,7 +940,7 @@ internal sealed class StripForm : Form
         var autostart = new ToolStripMenuItem("Avvia con Windows") { Checked = Autostart.IsEnabled };
         autostart.Click += (_, _) =>
         {
-            try { Autostart.Set(!Autostart.IsEnabled); }
+            try { Autostart.Set(!autostart.Checked); }
             catch (Exception ex) { Log.Write("autostart toggle failed: " + ex.Message); }
         };
         menu.Items.Add(autostart);

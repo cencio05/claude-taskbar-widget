@@ -133,9 +133,11 @@ Dopo un errore vero (per esempio senza connessione) il widget riprova raddoppian
 
 ### 3. Avvio con Windows
 
-Attivo di default. Si attiva o disattiva dal menu con **«Avvia con Windows»**, oppure da **Impostazioni → App → Avvio**, dove il widget compare come «ClaudeTaskbar».
+Attivo di default. Si attiva o disattiva dal menu con **«Avvia con Windows»**.
 
-Dietro le quinte servono due voci di registro: il comando in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` e l'approvazione nell'elenco delle app di avvio, `…\Explorer\StartupApproved\Run`. Su Windows 11 una voce senza approvazione **non viene avviata**. `install.ps1` e la voce del menu scrivono entrambe.
+Dietro le quinte è un'**attività pianificata** di Windows, `ClaudeTaskbar` (Utilità di pianificazione → Libreria), che avvia il widget pochi secondi dopo il tuo accesso. Gira con il tuo utente, senza privilegi di amministratore, senza limite di durata e anche a batteria. Puoi anche disattivarla dall'Utilità di pianificazione: la spunta nel menu lo rispecchia. Il widget **non** compare in Impostazioni → App → Avvio.
+
+> **Perché non la chiave `Run` del registro?** Le prime versioni usavano `HKCU\…\CurrentVersion\Run`, con l'approvazione in `…\Explorer\StartupApproved\Run`. Su almeno un PC Windows 11 Explorer saltava quella voce a ogni accesso, senza errori, mentre avviava le altre. L'attività pianificata non dipende da Explorer. `install.ps1` e la voce del menu cancellano le vecchie voci `Run`.
 
 ### 4. Ordine dei pulsanti
 
@@ -225,6 +227,8 @@ Risultato:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\ClaudeTaskbar\ClaudeTaskbar.exe" --exit
+schtasks /delete /tn ClaudeTaskbar /f
+# solo se avevi installato una versione precedente (avvio dalla chiave Run):
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name ClaudeTaskbar -ErrorAction SilentlyContinue
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name ClaudeTaskbar -ErrorAction SilentlyContinue
 Remove-Item "$env:LOCALAPPDATA\Programs\ClaudeTaskbar", "$env:LOCALAPPDATA\ClaudeTaskbar" -Recurse -Force

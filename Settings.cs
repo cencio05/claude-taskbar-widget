@@ -1,4 +1,9 @@
+using System.Diagnostics;
+using System.Security;
+using System.Security.Principal;
+using System.Text;
 using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.Win32;
 
 namespace ClaudeTaskbar;
@@ -85,41 +90,123 @@ internal static class Log
 }
 
 /// <summary>
-/// Start with Windows. A value in the Run key is not enough: Windows 11 launches it only if the
-/// "Startup apps" list (StartupApproved\Run) marks it as enabled, i.e. a binary value whose first
-/// byte is even (02 = enabled; 03 = disabled by the user in Settings / Task Manager).
+/// Start with Windows through a per-user logon task in Task Scheduler (\ClaudeTaskbar).
+/// The Run key is not used: on the author's PC Explorer skipped that entry at every sign-in, with
+/// no error and even with the "Startup apps" approval (StartupApproved\Run = 02) in place, while
+/// other Run entries started. A logon task does not depend on Explorer's startup-app filtering.
+/// Creating a task that runs as yourself, at your own sign-in, needs no administrator rights.
 /// </summary>
 internal static class Autostart
 {
+    const string TaskName = "ClaudeTaskbar";
+    // Used by earlier versions; removed whenever the setting changes.
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    const string ValueName = "ClaudeTaskbar";
-    static readonly byte[] Enabled = { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
+    /// <summary>The task exists and is not disabled (e.g. in the Task Scheduler window).</summary>
     public static bool IsEnabled
     {
         get
         {
-            using var run = Registry.CurrentUser.OpenSubKey(RunKey);
-            if (run?.GetValue(ValueName) is not string) return false;
-            using var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey);
-            return approved?.GetValue(ValueName) is byte[] b && b.Length > 0 && (b[0] & 1) == 0;
+            var (code, xml) = Schtasks("/query", "/tn", TaskName, "/xml");
+            if (code != 0) return false;
+            try
+            {
+                var root = XDocument.Parse(xml.Trim().TrimStart('﻿')).Root;
+                var ns = root.Name.Namespace;
+                return root.Element(ns + "Settings")?.Element(ns + "Enabled")?.Value.Trim() != "false";
+            }
+            catch { return true; }
         }
     }
 
     public static void Set(bool enabled)
     {
-        using var run = Registry.CurrentUser.CreateSubKey(RunKey);
-        using var approved = Registry.CurrentUser.CreateSubKey(ApprovedKey);
-        if (enabled)
+        RemoveRunEntry();
+        if (!enabled)
         {
-            run.SetValue(ValueName, $"\"{Environment.ProcessPath}\"");
-            approved.SetValue(ValueName, Enabled, RegistryValueKind.Binary);
+            Schtasks("/delete", "/tn", TaskName, "/f");
+            Log.Write("autostart: off");
+            return;
         }
-        else
+        var file = Path.Combine(Path.GetTempPath(), $"ClaudeTaskbar-task-{Environment.ProcessId}.xml");
+        try
         {
-            run.DeleteValue(ValueName, false);
-            approved.DeleteValue(ValueName, false);
+            File.WriteAllText(file, TaskXml(Environment.ProcessPath), Encoding.Unicode);
+            var (code, output) = Schtasks("/create", "/tn", TaskName, "/xml", file, "/f");
+            if (code != 0) throw new InvalidOperationException($"schtasks exit {code}: {output.Trim()}");
         }
+        finally { try { File.Delete(file); } catch { } }
+        Log.Write("autostart: on (logon task)");
+    }
+
+    static void RemoveRunEntry()
+    {
+        try
+        {
+            using (var run = Registry.CurrentUser.OpenSubKey(RunKey, true)) run?.DeleteValue(TaskName, false);
+            using (var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey, true)) approved?.DeleteValue(TaskName, false);
+        }
+        catch (Exception ex) { Log.Write("old Run entry not removed: " + ex.Message); }
+    }
+
+    /// <summary>
+    /// Runs as you, only while you are signed in (it needs your desktop), with no time limit, also
+    /// on battery, at normal priority (tasks default to below normal), a few seconds after sign-in.
+    /// </summary>
+    static string TaskXml(string exe)
+    {
+        string sid = WindowsIdentity.GetCurrent().User!.Value;
+        string Esc(string s) => SecurityElement.Escape(s);
+        return $"""
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Claude Taskbar: starts the usage widget when you sign in.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <UserId>{sid}</UserId>
+      <Delay>PT5S</Delay>
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>{sid}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>5</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>"{Esc(exe)}"</Command>
+      <WorkingDirectory>{Esc(Path.GetDirectoryName(exe))}</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>
+""";
+    }
+
+    static (int code, string output) Schtasks(params string[] args)
+    {
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"))
+        {
+            UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true,
+        };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var p = Process.Start(psi)!;
+        var err = p.StandardError.ReadToEndAsync();
+        var output = p.StandardOutput.ReadToEnd();
+        if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } return (-1, "timeout"); }
+        return (p.ExitCode, output + err.Result);
     }
 }

@@ -6,7 +6,7 @@ Documentazione tecnica: come è fatto il widget, come funzionano i meccanismi pr
 
 - **Linguaggio e piattaforma**: C# su .NET 10, Windows Forms, più molte chiamate dirette alle API Win32 (P/Invoke) e a qualche interfaccia COM della shell.
 - **Un solo eseguibile** (`ClaudeTaskbar.exe`), senza dipendenze esterne oltre al runtime .NET Desktop.
-- **Nessun servizio né privilegi di amministratore**: gira come normale processo dell'utente, avviato al login dalla chiave `Run` del registro.
+- **Nessun servizio né privilegi di amministratore**: gira come normale processo dell'utente, avviato al login da un'attività pianificata dell'utente.
 
 ## Struttura dei file
 
@@ -164,7 +164,13 @@ flowchart TD
 
 ## Ciclo di vita del processo
 
-- **Avvio automatico** (`Autostart` in `Settings.cs`): valore `ClaudeTaskbar` nella chiave `Run` di HKCU **più** il valore binario `02 00 …` in `Explorer\StartupApproved\Run`. Windows 11 avvia all'accesso solo le voci approvate in quell'elenco (lo stesso di Impostazioni → App → Avvio): primo byte pari significa abilitata, `03` significa disattivata dall'utente. Senza approvazione la voce viene ignorata, come si vede nel registro `Microsoft-Windows-Shell-Core/Operational`, eventi 9705–9708.
+- **Avvio automatico** (`Autostart` in `Settings.cs`): attività pianificata `\ClaudeTaskbar` creata con `schtasks /create /xml`.
+  - **Configurazione dell'attività:** trigger `LogonTrigger` sul SID dell'utente con 5 s di ritardo, `InteractiveToken` (serve il desktop dell'utente), `LeastPrivilege`, `ExecutionTimeLimit PT0S`, avvio anche a batteria, `Priority 5`. La priorità predefinita delle attività è 7, cioè «sotto il normale».
+  - **Amministratore:** non serve, perché l'attività gira come te e al tuo accesso.
+  - **Come si attiva:** `ClaudeTaskbar.exe --autostart on|off` la crea o la cancella ed è quello che chiama `install.ps1`; il menu usa lo stesso codice.
+  - **Stato nel menu:** `IsEnabled` legge `schtasks /query /xml` (circa 0,1 s all'apertura del menu) e controlla `Settings/Enabled`.
+  - **Perché non la chiave `Run`:** le versioni precedenti usavano la chiave `Run` di HKCU con l'approvazione `02 00 …` in `Explorer\StartupApproved\Run`. Su un PC Windows 11 (build 26200) Explorer saltava quella voce a ogni accesso: nel registro `Microsoft-Windows-Shell-Core/Operational` mancava l'evento 9707 solo per lei, mentre le altre voci approvate partivano. La causa non è documentata, quindi il widget non dipende più da Explorer. `Autostart.Set` cancella le vecchie voci `Run`.
+  - **Avvio prima della shell:** l'attività può partire prima che esista la barra delle applicazioni. `CreateStrip` allora non fa nulla, `Guard()` crea la striscia appena compare `Shell_TrayWnd`, e `ITaskbarList` viene conservato solo dopo un `HrInit` riuscito.
 - **Istanza unica**: mutex `Local\ClaudeTaskbarStrip`.
 - **`--exit`**: segnala l'evento `Local\ClaudeTaskbarStrip.Exit`. L'istanza in esecuzione rimostra Claude, rimette il suo pulsante e si chiude. `install.ps1` lo usa prima di sovrascrivere il programma. Terminare il processo con la forza (`Stop-Process`) salta questo passaggio.
 - **Riavvio di Explorer**: `WidgetContext.Guard()` controlla ogni 2 secondi che la striscia esista e sia agganciata all'attuale `Shell_TrayWnd`; altrimenti la ricrea.

@@ -17,11 +17,10 @@ if ($LASTEXITCODE -ne 0) { throw 'build failed' }
 Set-Content -Path (Join-Path $target 'config-path.txt') -Value $config -Encoding UTF8
 Copy-Item $config (Join-Path $target 'config.jsonc') -Force
 
-Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'ClaudeTaskbar' -Value "`"$exe`""
-# Windows 11 only launches Run entries that its "Startup apps" list marks as enabled (02 ...).
-$approved = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
-if (-not (Test-Path $approved)) { New-Item $approved -Force | Out-Null }
-Set-ItemProperty $approved -Name 'ClaudeTaskbar' -Value ([byte[]](2,0,0,0,0,0,0,0,0,0,0,0)) -Type Binary
+# Start with Windows: a per-user logon task (\ClaudeTaskbar in Task Scheduler, no admin needed).
+# It also removes the Run key entry used by older versions, which Explorer could skip silently.
+$p = Start-Process $exe -ArgumentList '--autostart', 'on' -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "start with Windows not set up: see $env:LOCALAPPDATA\ClaudeTaskbar\widget.log" }
 
 # Start through Explorer so the widget gets a clean environment, like at logon.
 Start-Process explorer.exe -ArgumentList "`"$exe`""
