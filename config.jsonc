@@ -1,0 +1,41 @@
+// ============================================================================
+//  Configurazione del widget Claude sulla barra delle applicazioni
+// ============================================================================
+//  - Le modifiche si applicano da sole pochi secondi dopo il salvataggio:
+//    non serve riavviare il widget né rieseguire install.ps1.
+//  - Le righe che iniziano con // sono commenti e vengono ignorate.
+//  - Se il file contiene un errore, il widget continua con i valori precedenti
+//    e mostra l'errore passando il mouse sopra le barre.
+//  - I colori si scrivono in esadecimale "#RRGGBB" (es. "#257DE0"); puoi
+//    sceglierli con qualsiasi selettore colori, ad esempio cercando
+//    "color picker" su Google.
+// ============================================================================
+{
+  // Ogni quanti secondi leggere i limiti di utilizzo (minimo 30, massimo 3600).
+  // 60 = una volta al minuto.
+  // Nota: sotto i 120 secondi il server ogni tanto rifiuta una lettura
+  // ("troppe richieste"). Il widget lo gestisce da solo: aspetta un po' di più
+  // e intanto continua a mostrare l'ultimo dato. Con 120 non succede.
+  "aggiornamentoSecondi": 60,
+
+  // Se la lettura fallisce (es. niente connessione), il widget riprova più
+  // tardi raddoppiando l'attesa ogni volta, fino a questo massimo in minuti.
+  "riprovaDopoErroreMaxMinuti": 15,
+
+  // Colori delle barre "s" (sessione) e "w" (settimana).
+  "colori": {
+    "normale": "#257DE0",     // utilizzo sotto la soglia "attenzione"
+    "attenzione": "#E8A33D",  // utilizzo da "attenzione" in su
+    "critico": "#E8484D",     // utilizzo da "critico" in su
+
+    // Colore della parte vuota della barra.
+    // null = automatico (si adatta al tema chiaro/scuro di Windows).
+    "sfondoBarra": null
+  },
+
+  // Percentuali alle quali la barra cambia colore.
+  "soglie": {
+    "attenzione": 70,
+    "critico": 90
+  }
+}
