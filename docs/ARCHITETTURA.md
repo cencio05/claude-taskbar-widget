@@ -145,7 +145,7 @@ flowchart TD
     X -->|sì| RF["POST platform.claude.com/v1/oauth/token<br/>e salva il nuovo token"]
     X -->|no| G
     RF --> G["GET api.anthropic.com/api/oauth/usage"]
-    G -->|200| OK["five_hour e seven_day → barre s e w<br/>e salva last-usage.json"]
+    G -->|200| OK["five_hour e seven_day → barre S e W<br/>e salva last-usage.json"]
     G -->|401| RF2["rinnova e riprova una volta"]
     G -->|429| RL["aspetta Retry-After<br/>dati recenti: nessun avviso"]
     G -->|errore| ER["riprova con attesa doppia<br/>fino a riprovaDopoErroreMaxMinuti"]

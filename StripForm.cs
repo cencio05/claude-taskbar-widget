@@ -610,8 +610,8 @@ internal sealed class StripForm : Form
         double? s = u?.SessionPct, w = u?.WeekPct;
         if (u?.SessionReset is { } sr && sr < now) s = 0; // window already reset, new data on its way
         if (u?.WeekReset is { } wr && wr < now) w = 0;
-        DrawRow(g, t, cy - dy, "s", s, fresh);
-        DrawRow(g, t, cy + dy, "w", w, fresh);
+        DrawRow(g, t, cy - dy, "S", s, fresh);
+        DrawRow(g, t, cy + dy, "W", w, fresh);
     }
 
     void DrawRow(Graphics g, Tile t, float y, string label, double? pct, bool fresh)
@@ -839,8 +839,8 @@ internal sealed class StripForm : Form
         }
 
         sb.AppendLine("Limiti di utilizzo di Claude");
-        sb.AppendLine($"s  Sessione (5 ore): {Pct(u?.SessionPct, u?.SessionReset)}{ResetText(u?.SessionReset)}");
-        sb.Append($"w  Settimana: {Pct(u?.WeekPct, u?.WeekReset)}{ResetText(u?.WeekReset)}");
+        sb.AppendLine($"S  Sessione (5 ore): {Pct(u?.SessionPct, u?.SessionReset)}{ResetText(u?.SessionReset)}");
+        sb.Append($"W  Settimana: {Pct(u?.WeekPct, u?.WeekReset)}{ResetText(u?.WeekReset)}");
 
         if (_usage.Busy) sb.Append("\n\nAggiornamento in corso…");
         else if (_usage.State == UsageState.NotLoggedIn) sb.Append("\n\nAccesso del widget mancante: clic destro → «Accedi per leggere i limiti…»");

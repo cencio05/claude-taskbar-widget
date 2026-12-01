@@ -8,8 +8,8 @@
 > Con il **piano gratuito le barre dei limiti non funzionano**: vedi [Piani Claude supportati](#piani-claude-supportati).
 
 Un piccolo widget per la barra delle applicazioni di **Windows 11** che mostra i limiti di utilizzo di Claude:
-- **s**: limite della sessione (5 ore);
-- **w**: limite settimanale.
+- **S**: limite della sessione (5 ore);
+- **W**: limite settimanale.
 
 ![Il widget sulla barra delle applicazioni](docs/img/barra-predefinita.png)
 

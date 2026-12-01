@@ -22,7 +22,7 @@
   // tardi raddoppiando l'attesa ogni volta, fino a questo massimo in minuti.
   "riprovaDopoErroreMaxMinuti": 15,
 
-  // Colori delle barre "s" (sessione) e "w" (settimana).
+  // Colori delle barre "S" (sessione) e "W" (settimana).
   "colori": {
     "normale": "#257DE0",     // utilizzo sotto la soglia "attenzione"
     "attenzione": "#E8A33D",  // utilizzo da "attenzione" in su

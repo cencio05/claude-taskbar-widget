@@ -23,8 +23,8 @@ Il widget è una piccola striscia agganciata alla barra delle applicazioni, subi
 
 | Riga | Significato | Si azzera |
 |---|---|---|
-| **s** | limite della **sessione** (finestra di 5 ore) | 5 ore dopo l'inizio della sessione |
-| **w** | limite **settimanale** (*week*) | una volta a settimana |
+| **S** | limite della **sessione** (finestra di 5 ore) | 5 ore dopo l'inizio della sessione |
+| **W** | limite **settimanale** (*week*) | una volta a settimana |
 
 A destra di ogni barra c'è la percentuale già usata. Il colore cambia con l'utilizzo:
 
@@ -115,9 +115,9 @@ Claude ha il suo normale pulsante tra le altre app, gestito da Windows. A destra
 
 #### Claude accanto al widget (opzionale)
 
-![Claude accanto al widget, sparito dal centro](img/barra-claude-accanto.png)
+![Claude accanto al widget](img/barra-claude-accanto.png)
 
-Il pulsante di Claude si sposta nella striscia, accanto al widget, e sparisce dal centro della barra. Il pulsante imita quelli di Windows 11:
+Il pulsante di Claude si sposta nella striscia, accanto al widget, e sparisce dal centro della barra. Se hai **fissato Claude alla barra**, però, al centro resta la sua icona fissata (senza la lineetta sotto): vedi la tabella più in basso. Il pulsante imita quelli di Windows 11:
 - un clic apre Claude, lo porta in primo piano o lo riduce a icona;
 - la lineetta sotto l'icona indica se Claude è aperto (grigia) o attivo (colore d'accento);
 - puoi **trascinare** il pulsante di Claude e il widget per scambiarli di posto.
@@ -136,6 +136,7 @@ Effetti collaterali di questa simulazione:
 | Animazione diversa nel cambio desktop | Claude non "scorre" con il suo desktop: sparisce di colpo all'inizio dell'animazione e ricompare di colpo quando torni. |
 | Niente trascinamento in Win+Tab | Non puoi spostare Claude trascinandolo nella Visualizzazione attività: si sposta con un clic sul suo pulsante, dal desktop di destinazione. |
 | Su un altro desktop il pulsante sembra "chiuso" | È normale: Claude è aperto, ma su un altro desktop. Cliccandolo lo porti lì. |
+| Claude fissato alla barra: l'icona resta anche al centro | Il widget toglie dal centro il pulsante della **finestra**, non il collegamento fissato. Se vuoi Claude solo accanto al widget, al centro fai clic destro sull'icona → **«Rimuovi dalla barra delle applicazioni»**. |
 | Se il widget si chiude in modo anomalo | Claude può restare nascosto finché non lo riapri (dal menu Start o riavviando il widget, che lo ritrova). Con «Chiudi il widget» tutto torna normale. |
 | Finestra nascosta "dall'esterno" | Claude vede la sua finestra nascosta come se l'avessi chiusa nell'area di notifica: in teoria potrebbe cambiare il modo in cui mostra le notifiche. |
 
