@@ -40,6 +40,20 @@ I limiti arrivano da un indirizzo non documentato di Anthropic (lo stesso usato 
 
 Requisiti: Windows 11, [.NET 10 SDK](https://dotnet.microsoft.com/download), app desktop di Claude, **abbonamento Claude Pro o superiore** ([dettagli](#piani-claude-supportati)).
 
+### 🤖 Con Claude Code (consigliato)
+
+Apri Claude Code e incolla questo prompt. L'agente controlla i requisiti, installa il widget e verifica che funzioni, chiedendoti conferma prima di scaricare o installare qualcosa.
+
+```text
+Installa sul mio PC Claude Taskbar Widget: clona https://github.com/cencio05/claude-taskbar-widget
+e segui passo per passo docs/INSTALLAZIONE-AGENTI-AI.md, rispettando le sue regole.
+Chiedimi conferma prima di scaricare o installare qualsiasi cosa.
+```
+
+Funziona anche con altri agenti AI che usano il terminale (Codex, Copilot, …).
+
+### A mano
+
 ```powershell
 git clone https://github.com/cencio05/claude-taskbar-widget.git
 cd claude-taskbar-widget
@@ -52,4 +66,4 @@ Poi fai clic destro sul widget e scegli **«Accedi per leggere i limiti…»**.
 
 - [Guida utente](docs/GUIDA-UTENTE.md): opzioni, compromessi, file di configurazione
 - [Architettura del codice](docs/ARCHITETTURA.md)
-- [Installazione per agenti AI](docs/INSTALLAZIONE-AGENTI-AI.md)
+- [Installazione per agenti AI](docs/INSTALLAZIONE-AGENTI-AI.md): le istruzioni che segue il prompt di installazione
